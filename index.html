@@ -5,7 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LifeFlow | Blood Donation Finder</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --dark-red: #9a0007;
+            --hospital-blue: #1976d2;
+            --admin-purple: #7b1fa2;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --gray: #6c757d;
+            --overlay: rgba(0,0,0,0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--light-bg); color: #212529; padding-bottom: 80px; }
+
+        .page { display: none; padding: 20px; animation: slideUp 0.3s ease-out; }
+        .page.active { display: block; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .header { background: var(--primary-red); color: white; padding: 20px; text-align: center; font-weight: 700; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: 0.3s; }
+        .card { background: white; padding: 18px; border-radius: 15px; margin-bottom: 15px; border: 1px solid #eee; transition: 0.2s; }
+        
+        .btn { background: var(--primary-red); color: white; border: none; padding: 14px; border-radius: 10px; width: 100%; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0 15px 0; border: 1.5px solid #eee; border-radius: 10px; background: #fff; font-size: 0.95rem; }
+        textarea { height: 80px; resize: none; }
+
+        /* Navigation */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: none; justify-content: space-around; padding: 10px 0; border-top: 1px solid #eee; z-index: 100; }
+        .nav-item { color: #adb5bd; text-align: center; cursor: pointer; font-size: 0.75rem; position: relative; }
+        .nav-item.active { color: var(--primary-red); }
+        .nav-item i { display: block; font-size: 1.3rem; margin-bottom: 2px; }
+
+        .badge { position: absolute; top: -2px; right: 15px; background: var(--primary-red); color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 10px; display: none; }
+
+        /* Stats Grids */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { padding: 15px; border-radius: 12px; text-align: center; color: white; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 350px; padding: 25px; border-radius: 20px; text-align: center; animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-icon { font-size: 3rem; color: var(--primary-red); margin-bottom: 15px; }
+
+        .urgent-tag { background: #ffebee; color: var(--primary-red); padding: 4px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 800; }
+        .blood-badge { background: var(--primary-red); color: white; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .empty-state { text-align: center; color: var(--gray); margin-top: 40px; }
+    </style>
 </head>
 <body>
 
@@ -78,6 +126,7 @@
         </div>
     </div>
 
+
     <div id="hospital-dashboard" class="page">
         <h3>Hospital Panel</h3>
         <div class="card" style="background: var(--hospital-blue); color: white;">
@@ -97,18 +146,23 @@
         <div class="card">
             <label>Hospital/Facility Name</label>
             <input type="text" id="h-prof-name" value="General Hospital">
+            
             <label>Emergency Hotline</label>
             <input type="tel" id="h-prof-contact" value="(032) 255-5555">
+
             <label>Facility Level</label>
             <select id="h-prof-level">
                 <option>Level 1 (Basic Emergency)</option>
                 <option>Level 2 (Standard Care)</option>
                 <option selected>Level 3 (Tertiary / Specialized)</option>
             </select>
+
             <label>Complete Address (Philippines)</label>
             <input type="text" id="h-prof-location" value="Cebu City">
+            
             <label>Facility Notes / Blood Bank Status</label>
             <textarea id="h-prof-history" placeholder="Current capacity, instructions for incoming donors..."></textarea>
+            
             <button class="btn" style="background: var(--hospital-blue);" onclick="saveHospitalProfile()">Update Facility Profile</button>
         </div>
     </div>
@@ -121,10 +175,12 @@
             <div class="stat-card" style="background: #0277bd;"><h3>45</h3><p style="font-size: 0.8rem; margin-top:5px;">Hospitals</p></div>
             <div class="stat-card" style="background: #d84315;"><h3>12</h3><p style="font-size: 0.8rem; margin-top:5px;">Urgent</p></div>
         </div>
+        
         <h4>System Alerts</h4>
         <div class="card" style="border-left: 4px solid #fbc02d;">
             <p><strong><i class="fas fa-triangle-exclamation"></i> Warning:</strong> High server load detected during Cebu City broadcast.</p>
         </div>
+
         <h4>Recent Activity</h4>
         <div class="card">
             <ul style="list-style: none; padding: 0; font-size: 0.85rem; color: var(--gray);">
@@ -133,6 +189,7 @@
                 <li><i class="fas fa-plus-circle" style="color: var(--primary-red); margin-right:8px;"></i> 15 new donor registrations today.</li>
             </ul>
         </div>
+        
         <button class="btn" style="background: var(--admin-purple);" onclick="triggerModal('Report Generated','System is operating within normal parameters.','fa-server')">Generate System Report</button>
     </div>
 
@@ -141,8 +198,10 @@
         <div class="card">
             <label>Administrator Name</label>
             <input type="text" id="a-prof-name" value="Super Admin">
+            
             <label>Admin ID</label>
             <input type="text" value="ADM-2026-9901" disabled style="background: #f1f3f5; color: #6c757d;">
+
             <label>Assigned Region</label>
             <select id="a-prof-region">
                 <option>National (All Regions)</option>
@@ -150,8 +209,10 @@
                 <option>Metro Manila</option>
                 <option>Mindanao</option>
             </select>
+
             <label>Security Clearance Level</label>
             <input type="text" value="Level 5 (Master Access)" disabled style="background: #f1f3f5; color: #6c757d;">
+            
             <label>System Notification Preferences</label>
             <div style="display: flex; gap: 15px; margin-top: 8px; margin-bottom: 15px; font-size: 0.9rem;">
                 <div><input type="checkbox" checked id="notif-critical" style="width: auto;"> <label for="notif-critical">Critical System Alerts</label></div>
@@ -159,9 +220,11 @@
             <div style="display: flex; gap: 15px; margin-bottom: 15px; font-size: 0.9rem;">
                 <div><input type="checkbox" checked id="notif-daily" style="width: auto;"> <label for="notif-daily">Daily Analytic Reports</label></div>
             </div>
+            
             <button class="btn" style="background: var(--admin-purple);" onclick="saveAdminProfile()">Update Admin Profile</button>
         </div>
     </div>
+
 
     <div id="notify-page" class="page">
         <div class="flex-between"><h3>Notifications</h3><span onclick="clearNotifications()" style="color:var(--primary-red); cursor:pointer;">Clear All</span></div>
@@ -196,6 +259,165 @@
         <div class="nav-item" onclick="showPage('admin-profile-page', this)"><i class="fas fa-gear"></i>Settings</div>
     </nav>
 
-    <script src="script.js"></script>
+    <script>
+        let unreadCount = 0;
+        let requests = [
+            { id: 1, type: 'O+', hospital: 'Cebu Doctors Hospital', location: 'Cebu City', urgent: true, note: 'Surgery emergency.' },
+            { id: 2, type: 'A+', hospital: 'St. Luke\'s Medical Center', location: 'Quezon City', urgent: false, note: 'Routine restock.' }
+        ];
+
+        function handleLogin() {
+            const user = document.getElementById('username').value;
+            const role = document.getElementById('login-role').value;
+            if(!user) return;
+
+            document.getElementById('login-page').style.display = 'none';
+            document.querySelectorAll('.bottom-nav').forEach(n => n.style.display = 'none');
+            
+            const header = document.getElementById('app-header');
+            const saveBtn = document.getElementById('profile-save-btn');
+
+            if(role === 'Donor') {
+                document.getElementById('nav-donor').style.display = 'flex';
+                header.style.background = 'var(--primary-red)';
+                saveBtn.style.background = 'var(--primary-red)';
+                document.getElementById('display-name').innerText = user;
+                document.getElementById('p-name').value = user;
+                showPage('dashboard-page');
+            } else if(role === 'Hospital') {
+                document.getElementById('nav-hospital').style.display = 'flex';
+                header.style.background = 'var(--hospital-blue)';
+                document.getElementById('h-prof-name').value = user; 
+                showPage('hospital-dashboard');
+            } else {
+                document.getElementById('nav-admin').style.display = 'flex';
+                header.style.background = 'var(--admin-purple)';
+                document.getElementById('a-prof-name').value = user; // Set admin name
+                showPage('admin-dashboard');
+            }
+            
+            addNotification('Login', `Signed in as ${role}`);
+        }
+
+        function showPage(id, navEl = null) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(navEl) {
+                const nav = navEl.parentElement;
+                nav.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                navEl.classList.add('active');
+            }
+            if(id === 'notify-page') { unreadCount = 0; updateBadge(); }
+            if(id === 'search-page') applyFilters();
+        }
+
+        function triggerModal(title, msg, icon = 'fa-check-circle', showApply = false, reqId = null) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerText = msg;
+            document.getElementById('modal-icon-container').innerHTML = `<i class="fas ${icon}"></i>`;
+            const actionContainer = document.getElementById('modal-actions');
+            if(showApply) {
+                actionContainer.innerHTML = `<button class="btn" onclick="submitApplication(${reqId})">Apply to Donate</button><p onclick="closeModal()" style="margin-top:10px; color:var(--gray); cursor:pointer;">Cancel</p>`;
+            } else {
+                actionContainer.innerHTML = `<button class="btn" onclick="closeModal()">Done</button>`;
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('custom-modal').style.display = 'none'; }
+
+        function addNotification(title, message) {
+            const list = document.getElementById('notification-list');
+            const item = document.createElement('div');
+            item.className = 'card';
+            item.innerHTML = `<strong>${title}</strong><p style="font-size:0.85rem; color:var(--gray);">${message}</p>`;
+            list.prepend(item);
+            if(!document.getElementById('notify-page').classList.contains('active')) { unreadCount++; updateBadge(); }
+        }
+
+        function updateBadge() {
+            const b = document.getElementById('notif-badge');
+            b.innerText = unreadCount;
+            b.style.display = unreadCount > 0 ? 'block' : 'none';
+        }
+
+        function clearNotifications() { document.getElementById('notification-list').innerHTML = '<p class="empty-state">No notifications.</p>'; }
+
+        function saveProfile() {
+            const blood = document.getElementById('p-blood').value;
+            document.getElementById('display-blood').innerText = blood;
+            triggerModal('Profile Saved', 'Details updated successfully.');
+            addNotification('Profile', 'You updated your personal information.');
+        }
+
+        function saveHospitalProfile() {
+            triggerModal('Facility Saved', 'Hospital settings updated successfully.', 'fa-hospital-user');
+            addNotification('System', 'Hospital profile has been updated.');
+        }
+
+        // NEW: Specific save function for the Admin Profile
+        function saveAdminProfile() {
+            triggerModal('Security Updated', 'Admin preferences have been saved securely.', 'fa-shield-check');
+            addNotification('Security', 'Admin profile preferences updated.');
+        }
+
+        function applyFilters() {
+            const blood = document.getElementById('filter-blood').value;
+            const loc = document.getElementById('search-loc').value.toLowerCase();
+            const container = document.getElementById('request-list');
+            const filtered = requests.filter(r => (blood === 'All' || r.type === blood) && r.location.toLowerCase().includes(loc));
+            container.innerHTML = filtered.map(r => `
+                <div class="card flex-between" onclick="viewRequestDetails(${r.id})">
+                    <div>${r.urgent ? '<span class="urgent-tag">URGENT</span>' : ''}<h4>${r.hospital}</h4><p style="font-size:0.8rem; color:var(--gray);">${r.location}</p></div>
+                    <div class="blood-badge">${r.type}</div>
+                </div>
+            `).join('') || '<p class="empty-state">No results in Philippines.</p>';
+        }
+
+        function viewRequestDetails(id) {
+            const r = requests.find(req => req.id === id);
+            triggerModal(`${r.type} Request`, `Hospital: ${r.hospital}\nNote: ${r.note}`, 'fa-hospital', true, id);
+        }
+
+        function submitApplication(id) {
+            closeModal();
+            setTimeout(() => {
+                triggerModal('Response Sent!', 'The hospital will reach out to your contact number soon.', 'fa-paper-plane');
+                addNotification('Application', 'You sent a donation interest to the hospital.');
+            }, 400);
+        }
+
+        function processBooking() {
+            const date = document.getElementById('book-date').value;
+            if(!date) return triggerModal('Error', 'Please select a date.', 'fa-calendar-times');
+            triggerModal('Booking Success', `Confirmed for ${date}.`, 'fa-calendar-check');
+            addNotification('Booking', `Schedule set for ${date}.`);
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = requests.filter(r => r.urgent).map(r => `
+                <div class="card" style="border-left: 5px solid var(--primary-red);">
+                    <p><strong>Emergency:</strong> ${r.type} needed at ${r.hospital}</p>
+                    <button class="btn" style="padding: 8px; font-size: 0.8rem; margin-top: 10px;" onclick="viewRequestDetails(${r.id})">Respond Now</button>
+                </div>
+            `).join('');
+        }
+
+        function addHospitalRequest() {
+            const type = document.getElementById('h-req-type').value;
+            const note = document.getElementById('h-req-note').value;
+            const hospitalName = document.getElementById('h-prof-name').value; 
+            const hospitalLocation = document.getElementById('h-prof-location').value;
+            
+            requests.unshift({ id: Date.now(), type, hospital: hospitalName, location: hospitalLocation, urgent: true, note });
+            triggerModal('Broadcast Sent', 'Your request is now visible to all donors.', 'fa-broadcast-tower');
+            document.getElementById('h-req-note').value = '';
+        }
+
+        renderAlerts();
+        clearNotifications();
+    </script>
 </body>
 </html>
